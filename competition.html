@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+  <!-- Blockly -->
+  <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+  <script src="https://unpkg.com/blockly/javascript_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/msg/zh-hant.js"></script>
   
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -177,6 +181,10 @@
               <h3 class="font-bold text-sm text-slate-200">探索策略腳本 (Strategy Editor)</h3>
             </div>
             <div class="flex items-center gap-2 text-xs">
+              <div class="flex bg-slate-900 border border-cyber-border rounded p-0.5 mr-2">
+                <button id="btn-editor-code" class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold transition">💻 程式碼</button>
+                <button id="btn-editor-blockly" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200 transition">🧩 積木</button>
+              </div>
               <span class="text-slate-400">載入任務範本:</span>
               <select id="select-comp-template" class="bg-slate-900 border border-cyber-border rounded px-2 py-1 text-sky-400 font-mono">
                 <option value="breadcrumbs_step1" selected>🍞【任務 1】沿牆優先權調校</option>
@@ -189,7 +197,10 @@
             </div>
           </div>
           <div class="flex-grow my-3 relative overflow-hidden rounded-lg border border-slate-800">
-            <textarea id="code-editor"></textarea>
+            <div id="code-editor-wrapper" class="w-full h-full">
+              <textarea id="code-editor"></textarea>
+            </div>
+            <div id="blockly-div" class="w-full h-full hidden"></div>
           </div>
         </div>
       </div>
@@ -268,6 +279,7 @@
     Drone Maze Competition Lab &copy; 2026 STEM Education Lab
   </footer>
 
+  <script src="js/blockly-drone.js"></script>
   <script type="module" src="js/comp-app.js"></script>
 </body>
 </html>

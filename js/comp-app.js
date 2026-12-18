@@ -122,6 +122,9 @@ class CompetitionApp {
     if (this.lastError) {
       promptText += `- 執行報錯：${this.lastError}\n`;
     }
+    if (this.editorMode === 'blockly') {
+      promptText += `- 編輯模式：Blockly 積木模式（請用「積木步驟說明」引導我修改，避免給複雜的 JavaScript 語法）\n`;
+    }
     promptText += `- 我的程式碼：\n\`\`\`javascript\n${code}\n\`\`\`\n`;
     promptText += `教練，我的無人機卡住了／不知道下一步該怎麼走，請給我下一個麵包屑思考線索！`;
 
@@ -157,6 +160,9 @@ class CompetitionApp {
     document.getElementById('btn-comp-run').addEventListener('click', () => this.runCustomCode());
     document.getElementById('btn-comp-benchmark').addEventListener('click', () => this.runBenchmark());
 
+    document.getElementById('btn-editor-code').addEventListener('click', () => this.setEditorMode('code'));
+    document.getElementById('btn-editor-blockly').addEventListener('click', () => this.setEditorMode('blockly'));
+
     // 技能求助彈窗與複製
     const modal = document.getElementById('modal-ai-prompt');
     const promptArea = document.getElementById('ai-prompt-content');
@@ -178,6 +184,53 @@ class CompetitionApp {
         copyStatus.classList.remove('hidden');
       });
     });
+  }
+
+  setEditorMode(mode) {
+    this.editorMode = mode;
+    const codeWrap = document.getElementById('code-editor-wrapper');
+    const blocklyDiv = document.getElementById('blockly-div');
+    const btnCode = document.getElementById('btn-editor-code');
+    const btnBlockly = document.getElementById('btn-editor-blockly');
+
+    if (mode === 'blockly') {
+      codeWrap.classList.add('hidden');
+      blocklyDiv.classList.remove('hidden');
+      btnBlockly.className = 'px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold transition';
+      btnCode.className = 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200 transition';
+
+      if (!this.blocklyWorkspace && typeof Blockly !== 'undefined') {
+        this.blocklyWorkspace = Blockly.inject('blockly-div', {
+          toolbox: window.DRONE_BLOCKLY_TOOLBOX,
+          grid: { spacing: 20, length: 3, colour: '#334155', snap: true },
+          zoom: { controls: true, wheel: true, startScale: 0.9 }
+        });
+
+        if (window.DRONE_BLOCKLY_DEFAULT_XML) {
+          const xml = Blockly.utils.xml.textToDom(window.DRONE_BLOCKLY_DEFAULT_XML);
+          Blockly.Xml.domToWorkspace(xml, this.blocklyWorkspace);
+        }
+
+        const syncBlocklyToCode = () => {
+          const bodyCode = Blockly.JavaScript.workspaceToCode(this.blocklyWorkspace);
+          const fullCode = `function nextAction(api) {\n${bodyCode}  return 'FORWARD';\n}`;
+          if (this.editor) {
+            this.editor.setValue(fullCode);
+          }
+        };
+
+        this.blocklyWorkspace.addChangeListener(syncBlocklyToCode);
+        syncBlocklyToCode();
+      } else if (this.blocklyWorkspace) {
+        Blockly.svgResize(this.blocklyWorkspace);
+      }
+    } else {
+      blocklyDiv.classList.add('hidden');
+      codeWrap.classList.remove('hidden');
+      btnCode.className = 'px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold transition';
+      btnBlockly.className = 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200 transition';
+      if (this.editor) this.editor.refresh();
+    }
   }
 
   runCustomCode() {
